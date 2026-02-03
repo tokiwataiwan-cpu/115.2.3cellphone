@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第一顧問 Top One Consulting | 專業遺囑規劃與財產試算</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #002347; /* 深海藍 */
+            --gold: #D4AF37;        /* 晨曦金 */
+            --bg-light: #fdfdfd;
+            --white: #ffffff;
+            --text-dark: #2c3e50;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 基礎設定 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Noto Sans TC', "Microsoft JhengHei", sans-serif; 
+            background: var(--bg-light); 
+            color: var(--text-dark); 
+            line-height: 1.8;
+        }
+
+        h1, h2, h3, .serif { font-family: 'Noto Serif TC', serif; }
+
+        /* 導覽列：置頂且滾動縮小 */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--white);
+            z-index: 2000;
+            transition: var(--transition);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 20px 5%;
+        }
+        header.shrink { padding: 10px 5%; }
+
+        nav {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-icon { width: 45px; height: 45px; transition: var(--transition); }
+        header.shrink .logo-icon { width: 35px; height: 35px; }
+        .brand-name { font-size: 1.2rem; font-weight: 700; color: var(--primary-blue); letter-spacing: 1px; }
+
+        /* 導覽連結 */
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text-dark); 
+            font-weight: 500; 
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--gold); text-decoration: underline; text-underline-offset: 8px; }
+
+        /* 手機版選單按鈕 */
+        .menu-toggle { display: none; font-size: 1.5rem; color: var(--primary-blue); cursor: pointer; }
+
+        /* 內容區塊控制 */
+        .page-section { 
+            display: none; 
+            padding: 120px 5% 80px; 
+            max-width: 1100px; 
+            margin: auto; 
+            animation: fadeIn 0.6s ease;
+        }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 標題樣式 */
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-header h2 { font-size: 2.2rem; color: var(--primary-blue); margin-bottom: 15px; }
+        .section-header .line { width: 50px; height: 3px; background: var(--gold); margin: auto; }
+
+        /* 講座預約大方塊按鈕 */
+        .promo-banner {
+            background: rgba(0, 35, 71, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 60px 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 50px;
+            transition: var(--transition);
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .promo-banner:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-5px);
+            border-color: var(--gold);
+        }
+        .promo-banner h3 { font-size: 1.8rem; color: var(--gold); margin-bottom: 15px; }
+        .promo-banner .cta-text { 
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: var(--primary-blue);
+            color: var(--gold);
+            border-radius: 50px;
+            font-weight: bold;
+        }
+
+        /* 遺囑卡片與內容段落 */
+        .will-card { background: var(--white); border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee; overflow: hidden; }
+        .will-header { padding: 25px 30px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .will-header h3 { font-size: 1.2rem; color: var(--primary-blue); }
+        .will-content { 
+            max-height: 0; overflow: hidden; transition: var(--transition); 
+            background: #fafafa; padding: 0 30px; color: #555; 
+        }
+        .will-content p { margin-bottom: 20px; text-align: justify; }
+        .will-card.open .will-content { max-height: 2000px; padding: 30px; }
+
+        /* 響應式調整 (RWD) */
+        @media (max-width: 992px) {
+            .nav-links { 
+                position: fixed; top: 70px; right: -100%; width: 100%; height: 100vh;
+                background: var(--white); flex-direction: column; align-items: center;
+                padding-top: 50px; transition: 0.4s; z-index: 1000;
+            }
+            .nav-links.show { right: 0; }
+            .menu-toggle { display: block; }
+            .nav-links li { margin: 15px 0; }
+            .page-section { padding-top: 100px; }
+        }
+
+        /* 案例與 FAQ 樣式 */
+        .news-item { background: white; padding: 30px; border-radius: 8px; margin-bottom: 30px; border-left: 5px solid var(--gold); box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .news-tag { color: var(--gold); font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 10px; }
+        .news-title { font-size: 1.4rem; color: var(--primary-blue); margin-bottom: 15px; }
+        .news-body { white-space: pre-line; color: #444; }
+        footer { background: var(--primary-blue); color: var(--white); padding: 50px 5%; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <header id="mainHeader">
+        <nav>
+            <div class="logo-area" onclick="showPage('home')">
+                <svg class="logo-icon" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="45" stroke="#D4AF37" stroke-width="2"/>
+                    <path d="M50 20V30M50 70V80M20 50H30M70 50H80" stroke="#D4AF37" stroke-width="2"/>
+                    <path d="M45 55L75 25C77 23 80 23 82 25C84 27 84 30 82 32L52 62" stroke="#002347" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M45 55L35 75L52 62L45 55Z" fill="#002347"/>
+                </svg>
+                <div class="brand-name">第一顧問</div>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="javascript:void(0)" onclick="showPage('home')" id="link-home" class="active">首頁</a></li>
+                <li><a href="javascript:void(0)" onclick="showPage('will-intro')" id="link-will-intro">遺囑介紹</a></li>
+                <li><a href="javascript:void(0)" onclick="showPage('calculator')" id="link-calculator">財產試算</a></li>
+                <li><a href="javascript:void(0)" onclick="showPage('test')" id="link-test">自我測驗</a></li>
+                <li><a href="javascript:void(0)" onclick="showPage('cases')" id="link-cases">案例介紹</a></li>
+                <li><a href="javascript:void(0)" onclick="showPage('faq')" id="link-faq">常見問題</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="home" class="page-section active">
+        <div class="section-header">
+            <h2>遺產繼承，交給專業來領航</h2>
+            <div class="line"></div>
+        </div>
+        
+        <a href="https://www.google.com" target="_blank" class="promo-banner">
+            <h3>📅 4 ~ 6 月講座預約中</h3>
+            <p>專業傳承心法，讓愛無後顧之憂</p>
+            <p style="color: #666; font-size: 0.9rem; margin-top: 10px;">點擊此處了解詳情並預約席次</p>
+            <span class="cta-text">立即預約</span>
+        </a>
+
+        <div class="section-header"><h3>服務介紹</h3></div>
+        <p style="text-align: center; color: #666; max-width: 800px; margin: auto;">
+            結合律師、會計師、地政士三方專業，為您提供從法律效力、稅務優化到產權登記的一站式精準服務。
+        </p>
+    </main>
+
+    <main id="will-intro" class="page-section">
+        <div class="section-header">
+            <h2>五種遺囑形式介紹</h2>
+            <p>點擊下方項目了解詳情</p>
+            <div class="line"></div>
+        </div>
+
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>自書遺囑（親筆書寫的心願）</h3><span>▼</span></div>
+            <div class="will-content">
+                <p>鋪開一張白紙，準備為人生這本大書寫下最後的後記。自書遺囑就像是一封跨越時空的情書，它不需要律師在場，也不必驚動政府機關，唯一的門檻就是你那份想親口說明白的真心。</p>
+                <p>在這份手稿中，你必須清晰地烙印下年、月、日，並落款簽名。如果書寫過程中不小心寫錯了字，千萬別塗抹，法律要求您在塗改處旁註明增減的字數，並再次簽名以示負責。</p>
+                <b>法律要求：全文親筆書寫、註明日期、親自簽名。</b>
+            </div>
+        </div>
+
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>公證遺囑（官方認證的守護）</h3><span>▼</span></div>
+            <div class="will-content">
+                <p>當您希望為家人留下的不只是財富，而是一份無後顧之憂的長久和平時，公證遺囑就像是為您的心願穿上了一層堅固的法律盔甲。</p>
+                <p>這份遺囑最大的溫暖，在於它排除了所有可能的不確定性。因為有了公證人的專業背書與國家級的嚴格程序，它擁有極高的法律效力。</p>
+            </div>
+        </div>
+
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>密封遺囑（優雅深沉的祕密）</h3><span>▼</span></div>
+            <div class="will-content">
+                <p>如果您追求的是一種對隱私的絕對尊重，希望將最深沉的心事留到最後一刻才揭曉，密封遺囑就像是一封裝進時光膠囊的神祕信箋。</p>
+                <p>這份「神祕感」的背後，依然有著法律的嚴謹守護。您需要帶著這封已密封的信件，在兩位見證人的陪同下走向公證人，向他們鄭重聲明這就是您的遺囑。</p>
+            </div>
+        </div>
+
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>代筆遺囑（溫暖捉刀的傳承）</h3><span>▼</span></div>
+            <div class="will-content">
+                <p>當歲月讓體力漸漸流失，或者手部的顫抖讓提筆寫字變得艱難時，代筆遺囑就像是法律為您伸出的一雙溫暖援手。</p>
+                <p>為了確保這份「代寫的心意」沒有出錯，代筆人在紀錄完成後，必須大聲且清晰地朗讀全文給您聽。這是一個再次確認的感人時刻，確保意志精準傳達。</p>
+            </div>
+        </div>
+
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>口授遺囑（危急時刻的叮嚀）</h3><span>▼</span></div>
+            <div class="will-content">
+                <p>在生命面臨突如其來的風雨，或是處於與時間賽跑的危急關頭時，口授遺囑是法律為您保留的最後一道慈悲之窗。</p>
+                <p>然而，這份緊急的遺言帶有一種臨時色彩。法律規定，如果您在身體康復後已經有能力改用其他更穩妥的方式重寫遺囑，那麼這份口頭宣告在三個月後便會自動失效。</p>
+            </div>
+        </div>
+    </main>
+
+    <main id="calculator" class="page-section"><div class="section-header"><h2>財產試算系統</h2><div class="line"></div></div><p style="text-align:center;color:#999;">【模組建置中】</p></main>
+    <main id="test" class="page-section"><div class="section-header"><h2>自我測驗</h2><div class="line"></div></div><p style="text-align:center;color:#999;">【內容即將上線】</p></main>
+    
+    <main id="cases" class="page-section">
+        <div class="section-header"><h2>案例介紹與報導</h2><div class="line"></div></div>
+        <div class="news-item">
+            <span class="news-tag">名人專訪</span>
+            <h3 class="news-title">沈春華自曝預立遺囑：是給家人的「愛與資產」</h3>
+            <div class="news-body">沈春華分享，這份遺囑並非「觸霉頭」，而是她在高壓工作中體悟生命無常後的豁達展現...</div>
+        </div>
+    </main>
+
+    <main id="faq" class="page-section">
+        <div class="section-header"><h2>常見問題 (FAQ)</h2><div class="line"></div></div>
+        <div class="will-card">
+            <div class="will-header" onclick="toggleCard(this)"><h3>Q: 預立遺囑一定要公證人嗎？</h3><span>▼</span></div>
+            <div class="will-content"><p>不一定。依照民法規定，若您選擇「自書遺囑」且符合法定格式（全文親筆、日期、簽名），不經過公證依然具有法律效力。</p></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-logo">第一顧問 Top One Consulting</div>
+        <p>專業 Professional · 精準 Precision · 夥伴 Partnership</p>
+        <div style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">&copy; 2026 第一顧問 專業團隊.</div>
+    </footer>
+
+    <script>
+        function showPage(pageId) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            const links = document.querySelectorAll('.nav-links a');
+            links.forEach(l => l.classList.remove('active'));
+            document.getElementById('link-' + pageId).classList.add('active');
+
+            document.getElementById('navLinks').classList.remove('show');
+            window.scrollTo(0, 0);
+        }
+
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('show');
+        }
+
+        function toggleCard(header) {
+            header.parentElement.classList.toggle('open');
+        }
+
+        window.onscroll = function() {
+            const header = document.getElementById("mainHeader");
+            if (document.documentElement.scrollTop > 50) header.classList.add("shrink");
+            else header.classList.remove("shrink");
+        };
+    </script>
+</body>
+</html>
